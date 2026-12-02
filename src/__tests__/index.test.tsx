@@ -39,6 +39,38 @@ jest.mock('react-native', () => {
     );
   }
 
+  function ScrollViewMock(props: {
+    children?: ReactNode;
+    style?: object;
+    contentContainerStyle?: object;
+    keyboardShouldPersistTaps?: string;
+    keyboardDismissMode?: string;
+    showsVerticalScrollIndicator?: boolean;
+    automaticallyAdjustKeyboardInsets?: boolean;
+  }) {
+    return React.createElement(
+      actual.View,
+      {
+        testID: 'screen-scroll-view',
+        style: props.style,
+        accessibilityLabel: [
+          props.keyboardShouldPersistTaps ?? '',
+          props.keyboardDismissMode ?? '',
+          props.automaticallyAdjustKeyboardInsets
+            ? 'auto-insets'
+            : 'no-auto-insets',
+          props.showsVerticalScrollIndicator === false
+            ? 'hide-indicator'
+            : 'show-indicator',
+        ].join('|'),
+        accessibilityValue: {
+          text: JSON.stringify(props.contentContainerStyle ?? null),
+        },
+      },
+      props.children
+    );
+  }
+
   return new Proxy(actual, {
     get(target, prop, receiver) {
       if (prop === 'StatusBar') {
@@ -47,6 +79,10 @@ jest.mock('react-native', () => {
 
       if (prop === 'KeyboardAvoidingView') {
         return KeyboardAvoidingViewMock;
+      }
+
+      if (prop === 'ScrollView') {
+        return ScrollViewMock;
       }
 
       return Reflect.get(target, prop, receiver);
@@ -105,7 +141,7 @@ describe('Screen', () => {
     setPlatformOS('ios');
   });
 
-  it('renders children by default', async () => {
+  it('renders children by default without a ScrollView', async () => {
     await renderScreen(
       <Screen>
         <Text>Hello ScreenKit</Text>
@@ -114,6 +150,7 @@ describe('Screen', () => {
 
     expect(screen.getByText('Hello ScreenKit')).toBeTruthy();
     expect(screen.queryByTestId('keyboard-avoiding-view')).toBeNull();
+    expect(screen.queryByTestId('screen-scroll-view')).toBeNull();
   });
 
   it('applies backgroundColor to the root safe area view', async () => {
@@ -218,5 +255,103 @@ describe('Screen', () => {
     expect(screen.getByTestId('safe-area-view').props.accessibilityLabel).toBe(
       'top,right,bottom,left'
     );
+  });
+
+  it('does not render a ScrollView when scrollable is false', async () => {
+    await renderScreen(
+      <Screen scrollable={false}>
+        <Text>Static layout</Text>
+      </Screen>
+    );
+
+    expect(screen.queryByTestId('screen-scroll-view')).toBeNull();
+  });
+
+  it('renders a ScrollView when scrollable is true', async () => {
+    await renderScreen(
+      <Screen scrollable>
+        <Text>Scrollable content</Text>
+      </Screen>
+    );
+
+    expect(screen.getByTestId('screen-scroll-view')).toBeTruthy();
+    expect(screen.getByText('Scrollable content')).toBeTruthy();
+  });
+
+  it('applies contentContainerStyle to the ScrollView', async () => {
+    await renderScreen(
+      <Screen scrollable contentContainerStyle={{ paddingBottom: 48 }}>
+        <Text>Padded scroll content</Text>
+      </Screen>
+    );
+
+    const scrollView = screen.getByTestId('screen-scroll-view');
+    const contentContainerStyle = JSON.parse(
+      scrollView.props.accessibilityValue.text
+    );
+
+    expect(contentContainerStyle).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ flexGrow: 1 }),
+        expect.objectContaining({ paddingBottom: 48 }),
+      ])
+    );
+  });
+
+  it('uses handled keyboardShouldPersistTaps by default', async () => {
+    await renderScreen(
+      <Screen scrollable>
+        <Text>Default taps</Text>
+      </Screen>
+    );
+
+    expect(
+      screen.getByTestId('screen-scroll-view').props.accessibilityLabel
+    ).toContain('handled|');
+  });
+
+  it('forwards keyboardShouldPersistTaps and keyboardDismissMode', async () => {
+    await renderScreen(
+      <Screen
+        scrollable
+        keyboardShouldPersistTaps="always"
+        keyboardDismissMode="none"
+        showsVerticalScrollIndicator={false}
+      >
+        <Text>Custom scroll props</Text>
+      </Screen>
+    );
+
+    expect(
+      screen.getByTestId('screen-scroll-view').props.accessibilityLabel
+    ).toBe('always|none|no-auto-insets|hide-indicator');
+  });
+
+  it('uses iOS automaticallyAdjustKeyboardInsets instead of KeyboardAvoidingView when scrollable', async () => {
+    setPlatformOS('ios');
+    await renderScreen(
+      <Screen scrollable keyboardAvoiding>
+        <Text>iOS scrollable form</Text>
+      </Screen>
+    );
+
+    expect(screen.queryByTestId('keyboard-avoiding-view')).toBeNull();
+    expect(
+      screen.getByTestId('screen-scroll-view').props.accessibilityLabel
+    ).toContain('auto-insets');
+  });
+
+  it('keeps KeyboardAvoidingView for Android scrollable screens', async () => {
+    setPlatformOS('android');
+    await renderScreen(
+      <Screen scrollable keyboardAvoiding>
+        <Text>Android scrollable form</Text>
+      </Screen>
+    );
+
+    expect(screen.getByTestId('keyboard-avoiding-view')).toBeTruthy();
+    expect(
+      screen.getByTestId('screen-scroll-view').props.accessibilityLabel
+    ).toContain('no-auto-insets');
   });
 });
