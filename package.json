@@ -47,15 +47,16 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/sushantAtakare/react-native-screenkit.git"
+    "url": "git+https://github.com/sushantAtakare/ScreenKit.git"
   },
   "author": "sush69 <sushantatakare9@gmail.com> (https://github.com/sushantAtakare)",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/sushantAtakare/react-native-screenkit/issues"
+    "url": "https://github.com/sushantAtakare/ScreenKit/issues"
   },
-  "homepage": "https://github.com/sushantAtakare/react-native-screenkit#readme",
+  "homepage": "https://github.com/sushantAtakare/ScreenKit#readme",
   "publishConfig": {
+    "access": "public",
     "registry": "https://registry.npmjs.org/"
   },
   "devDependencies": {
