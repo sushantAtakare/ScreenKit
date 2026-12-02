@@ -1,5 +1,5 @@
 {
-  "name": "react-native-screenkit",
+  "name": "@sush007/react-native-screenkit",
   "version": "0.1.0",
   "description": "A developer-friendly React Native toolkit for building consistent screens with safe area handling, status bar management, and keyboard avoidance across Android and iOS.",
   "main": "./lib/module/index.js",
