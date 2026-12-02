@@ -1,4 +1,4 @@
-# react-native-screenkit
+# @sush007/react-native-screenkit
 
 A small React Native toolkit for building consistent screens with safe-area handling, status bar control, keyboard avoidance, and optional scrolling for long forms.
 
@@ -26,13 +26,13 @@ The package is a JavaScript library. Native safe-area support comes from the `re
 Install the library and its required peer dependency:
 
 ```sh
-yarn add react-native-screenkit react-native-safe-area-context
+yarn add @sush007/react-native-screenkit react-native-safe-area-context
 ```
 
 Or with npm:
 
 ```sh
-npm install react-native-screenkit react-native-safe-area-context
+npm install @sush007/react-native-screenkit react-native-safe-area-context
 ```
 
 ### iOS
@@ -82,7 +82,7 @@ export default function App() {
 
 ```tsx
 import { Text } from 'react-native';
-import { Screen } from 'react-native-screenkit';
+import { Screen } from '@sush007/react-native-screenkit';
 
 export function HomeScreen() {
   return (
@@ -105,7 +105,7 @@ By default:
 Control which edges receive inset padding with the `edges` prop:
 
 ```tsx
-import { Screen } from 'react-native-screenkit';
+import { Screen } from '@sush007/react-native-screenkit';
 
 export function DetailsScreen() {
   return (
@@ -147,7 +147,7 @@ For short screens with one or two inputs near the bottom, enable keyboard avoida
 
 ```tsx
 import { TextInput } from 'react-native';
-import { Screen } from 'react-native-screenkit';
+import { Screen } from '@sush007/react-native-screenkit';
 
 export function LoginScreen() {
   return (
@@ -220,7 +220,7 @@ ScreenKit uses only React Native built-ins for this. No extra keyboard-controlle
 import { useState, type ComponentProps } from 'react';
 import { Button, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { Screen } from 'react-native-screenkit';
+import { Screen } from '@sush007/react-native-screenkit';
 
 export default function App() {
   const [fullName, setFullName] = useState('');
@@ -331,7 +331,7 @@ Mount `SafeAreaProvider` above your navigation container, or around the tree tha
 
 ```tsx
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { Screen } from 'react-native-screenkit';
+import { Screen } from '@sush007/react-native-screenkit';
 import { Text } from 'react-native';
 
 const Stack = createNativeStackNavigator();
@@ -365,7 +365,7 @@ Bottom tabs often own the bottom inset. In that case, drop the bottom edge:
 
 ```tsx
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { Screen } from 'react-native-screenkit';
+import { Screen } from '@sush007/react-native-screenkit';
 
 const Tab = createBottomTabNavigator();
 
@@ -502,7 +502,7 @@ This usually means keyboard insets are applied twice.
 The package ships type definitions.
 
 ```ts
-import { Screen, type ScreenProps } from 'react-native-screenkit';
+import { Screen, type ScreenProps } from '@sush007/react-native-screenkit';
 
 const props: ScreenProps = {
   children: null,

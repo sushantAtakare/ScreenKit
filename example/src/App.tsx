@@ -8,7 +8,7 @@ import {
   type TextInputProps,
 } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { Screen } from 'react-native-screenkit';
+import { Screen } from '@sush007/react-native-screenkit';
 
 type FormState = {
   fullName: string;
