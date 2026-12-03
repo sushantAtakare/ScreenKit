@@ -68,7 +68,7 @@ Do not treat Jest results as proof of New Architecture or Old Architecture nativ
 | Target | In repository | In GitHub Actions today |
 | ------ | ------------- | ----------------------- |
 | Android example build | Example app exists (`yarn example android` / `build:android`) | Debug APK job (`assembleDebug`, arm64-v8a, New Architecture). Compiles and packages the example; does **not** prove physical-device keyboard behavior. |
-| iOS example build | Example app exists (`yarn example ios` / `build:ios`) | Not configured (would require macOS runners + CocoaPods) |
+| iOS example build | Example app exists (`yarn example ios` / `build:ios`) | Simulator Debug build on `macos-15` with Xcode 26.2 (`generic/platform=iOS Simulator`). Compiles and packages the example; does **not** prove physical iPhone keyboard behavior. `Podfile.lock` is not committed yet, so CI resolves pods from the Podfile. |
 | Device / emulator keyboard & insets | Manual testing recommended | Not automated |
 
 A multi-version React Native install matrix is not enabled yet because this monorepo uses one Yarn 4 lockfile pinned to React Native `0.88.0` and matching `@react-native/*` tooling. Expanding CI to additional RN versions requires isolated installs or additional lockfiles; inventing that without infrastructure would produce false confidence.
@@ -595,9 +595,14 @@ yarn bob build
 
 Jest and React Native Testing Library verify prop wiring and component structure. They cannot prove real device keyboard animation, IME inset timing, or focused-input scrolling on Android or iOS. Validate those behaviors on hardware, especially Android 16 gesture and three-button navigation modes.
 
+## Releases
+
+Versioning uses [Changesets](https://github.com/changesets/changesets). Maintainers run `yarn version-packages` to bump `@sush007/react-native-screenkit` and update `CHANGELOG.md`, then push a matching `vX.Y.Z` Git tag. npm publishing runs only from that tag via GitHub Actions Trusted Publishing (see [`.github/workflows/publish.yml`](./.github/workflows/publish.yml)). Ordinary pushes do not publish. Full steps: [CONTRIBUTING.md](CONTRIBUTING.md#versioning-with-changesets).
+
 ## Contributing
 
 - [Development workflow](CONTRIBUTING.md#development-workflow)
+- [Versioning with Changesets](CONTRIBUTING.md#versioning-with-changesets)
 - [Sending a pull request](CONTRIBUTING.md#sending-a-pull-request)
 - [Code of conduct](CODE_OF_CONDUCT.md)
 
