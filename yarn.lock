@@ -3447,8 +3447,8 @@ __metadata:
     typescript: "npm:^6.0.3"
   peerDependencies:
     react: "*"
-    react-native: "*"
-    react-native-safe-area-context: "*"
+    react-native: ">=0.68.0"
+    react-native-safe-area-context: ">=4.0.0"
   dependenciesMeta:
     lefthook:
       built: true
