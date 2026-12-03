@@ -1,0 +1,118 @@
+name: Bug report
+description: Report a problem with ScreenKit
+title: '[bug]: '
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for filing a bug. Please fill in as much detail as possible so we can reproduce it.
+        ScreenKit is a JavaScript library; include React Native and platform details even when the issue looks JS-only.
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: A clear description of the bug.
+      placeholder: What went wrong?
+    validations:
+      required: true
+
+  - type: input
+    id: library-version
+    attributes:
+      label: ScreenKit version
+      description: Version of `@sush007/react-native-screenkit` (for example `0.1.0`).
+      placeholder: 0.1.0
+    validations:
+      required: true
+
+  - type: input
+    id: rn-version
+    attributes:
+      label: React Native version
+      description: Exact React Native version from your app (for example `0.88.0`).
+      placeholder: 0.88.0
+    validations:
+      required: true
+
+  - type: input
+    id: react-version
+    attributes:
+      label: React version
+      description: Exact React version if known.
+      placeholder: 19.3.0
+    validations:
+      required: false
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      description: Where did you observe the bug?
+      multiple: true
+      options:
+        - Android
+        - iOS
+        - Both
+        - Expo / other (describe below)
+    validations:
+      required: true
+
+  - type: input
+    id: os-version
+    attributes:
+      label: OS / device details
+      description: OS version and device or emulator (for example Android 16 Pixel 8, iOS 18.2 iPhone 15).
+      placeholder: Android 16 / Pixel 8 emulator
+    validations:
+      required: false
+
+  - type: dropdown
+    id: architecture
+    attributes:
+      label: React Native architecture
+      options:
+        - New Architecture
+        - Old Architecture
+        - Unknown
+    validations:
+      required: false
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Minimal steps or a small code sample using `Screen`.
+      placeholder: |
+        1. Wrap the app in SafeAreaProvider
+        2. Render <Screen scrollable keyboardAvoiding>...
+        3. Focus an input near the bottom
+      render: markdown
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What should happen?
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: What happened instead? Include screenshots or logs if useful.
+    validations:
+      required: true
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional context
+      description: Edge-to-edge settings, navigation library, keyboard type, or related dependencies such as `react-native-safe-area-context`.
+    validations:
+      required: false

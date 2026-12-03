@@ -1,0 +1,4 @@
+# Default owner for this repository.
+# CODEOWNERS only takes effect after branch protection requires reviews
+# from Code Owners (configure in GitHub Settings → Branches).
+* @sushantAtakare

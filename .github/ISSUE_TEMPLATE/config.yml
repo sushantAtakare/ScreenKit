@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/sushantAtakare/ScreenKit/blob/main/SECURITY.md
+    about: Report a security issue privately using the process in SECURITY.md.
+  - name: Contributing guide
+    url: https://github.com/sushantAtakare/ScreenKit/blob/main/CONTRIBUTING.md
+    about: Development workflow, Changesets, and pull request expectations.

@@ -134,12 +134,30 @@ jobs:
           java-version: '17'
           cache: gradle
 
+      # setup-android@v3 defaulted to installing the deprecated `tools` package.
+      # Google stopped serving `tools`, so sdkmanager exited 1 during "Set up Android SDK"
+      # before any package install or Gradle step. v4 defaults to platform-tools only.
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
 
       - name: Install Android SDK packages
         run: |
-          sdkmanager "platforms;android-37" "build-tools;37.0.0" "ndk;27.1.12297006" "cmake;3.22.1"
+          # Versions match example/android/build.gradle (RN 0.88 example).
+          sdkmanager --install \
+            "platforms;android-37" \
+            "build-tools;37.0.0" \
+            "ndk;27.1.12297006" \
+            "cmake;3.22.1"
+
+          {
+            echo '## Android SDK packages installed'
+            echo ''
+            echo '```'
+            sdkmanager --list_installed
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Make Gradle wrapper executable
         run: chmod +x example/android/gradlew
@@ -167,5 +185,86 @@ jobs:
         with:
           name: example-app-debug-apk
           path: example/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+  ios-example:
+    name: iOS example simulator build
+    runs-on: macos-15
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: yarn
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Set up Ruby and Bundler
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+          bundler-cache: true
+          working-directory: example
+
+      - name: Select Xcode 26.2
+        run: sudo xcode-select -s /Applications/Xcode_26.2.app/Contents/Developer
+
+      - name: Report toolchain versions
+        run: |
+          echo "macOS: $(sw_vers -productVersion)"
+          xcodebuild -version
+          bundle exec pod --version
+        working-directory: example
+
+      - name: Install CocoaPods dependencies
+        working-directory: example
+        run: bundle exec pod install --project-directory=ios
+
+      - name: Build example for iOS Simulator
+        working-directory: example/ios
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -workspace ScreenKitExample.xcworkspace \
+            -scheme ScreenKitExample \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Record iOS build summary
+        run: |
+          {
+            echo '## iOS example build'
+            echo ''
+            echo '- Runner: macos-15'
+            echo '- Xcode: 26.2 (selected via xcode-select)'
+            echo "- CocoaPods: $(cd example && bundle exec pod --version)"
+            echo '- Destination: generic/platform=iOS Simulator'
+            echo '- Deployment target: iOS 15.1'
+            echo '- React Native: 0.88.0'
+            echo ''
+            echo 'A successful simulator build validates native compilation and packaging.'
+            echo 'It does **not** prove physical iPhone keyboard, IME inset, or safe-area runtime behavior.'
+            echo ''
+            echo 'Note: `example/ios/Podfile.lock` is not currently committed; CI resolves pods from the Podfile.'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload example simulator app
+        uses: actions/upload-artifact@v4
+        with:
+          name: example-app-ios-simulator
+          path: example/ios/build/Build/Products/Debug-iphonesimulator/ScreenKitExample.app
           if-no-files-found: error
           retention-days: 14
