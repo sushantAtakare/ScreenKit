@@ -162,3 +162,18 @@ When you're sending a pull request:
 - Review the documentation to make sure it looks good.
 - Follow the pull request template when opening a pull request.
 - For pull requests that change the API or implementation, discuss with maintainers first by opening an issue.
+- Add a Changeset when the change should bump `@sush007/react-native-screenkit`.
+
+### Repository governance (manual GitHub settings)
+
+In-repo files prepare governance; an admin must still configure GitHub:
+
+- Branch protection for `main`: [`.github/BRANCH_PROTECTION.md`](.github/BRANCH_PROTECTION.md)
+- Default code owner: [`.github/CODEOWNERS`](.github/CODEOWNERS) (`@sushantAtakare`)
+- Security reporting, Dependabot security updates, and Trusted Publishing notes: [`SECURITY.md`](SECURITY.md)
+
+Recommended required status checks on `main`:
+
+- `Typecheck, lint, test, and build (rn-0.88.0)`
+- `Android example debug build`
+- `iOS example simulator build`

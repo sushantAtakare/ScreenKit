@@ -604,6 +604,8 @@ Versioning uses [Changesets](https://github.com/changesets/changesets). Maintain
 - [Development workflow](CONTRIBUTING.md#development-workflow)
 - [Versioning with Changesets](CONTRIBUTING.md#versioning-with-changesets)
 - [Sending a pull request](CONTRIBUTING.md#sending-a-pull-request)
+- [Repository governance](CONTRIBUTING.md#repository-governance-manual-github-settings)
+- [Security policy](SECURITY.md)
 - [Code of conduct](CODE_OF_CONDUCT.md)
 
 ## License
