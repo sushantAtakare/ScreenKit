@@ -18,8 +18,17 @@ concurrency:
 
 jobs:
   quality:
-    name: Typecheck, lint, test, and build
+    name: Typecheck, lint, test, and build (${{ matrix.label }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Single verified cell. Additional RN versions require isolated
+          # installs or lockfiles and must not be invented against yarn.lock.
+          - label: rn-0.88.0
+            react-native: '0.88.0'
+            react: '19.3.0'
 
     steps:
       - name: Check out repository
@@ -37,6 +46,46 @@ jobs:
       - name: Install dependencies
         run: yarn install --immutable
 
+      - name: Assert installed React Native matrix versions
+        env:
+          EXPECTED_REACT_NATIVE: ${{ matrix.react-native }}
+          EXPECTED_REACT: ${{ matrix.react }}
+        run: |
+          node <<'NODE'
+          const rn = require('react-native/package.json');
+          const react = require('react/package.json');
+          const expectedRn = process.env.EXPECTED_REACT_NATIVE;
+          const expectedReact = process.env.EXPECTED_REACT;
+
+          console.log(`Installed react-native@${rn.version}`);
+          console.log(`Installed react@${react.version}`);
+
+          if (rn.version !== expectedRn) {
+            console.error(
+              `Expected react-native@${expectedRn}, found ${rn.version}`
+            );
+            process.exit(1);
+          }
+
+          if (react.version !== expectedReact) {
+            console.error(`Expected react@${expectedReact}, found ${react.version}`);
+            process.exit(1);
+          }
+          NODE
+
+      - name: Record compatibility matrix summary
+        run: |
+          {
+            echo '## React Native compatibility'
+            echo ''
+            echo '| React Native | React | Status |'
+            echo '| ------------ | ----- | ------ |'
+            echo "| ${{ matrix.react-native }} | ${{ matrix.react }} | Verified in this job |"
+            echo ''
+            echo 'Peer floor: `react-native >=0.68.0` (API requirement for `automaticallyAdjustKeyboardInsets`).'
+            echo 'Other RN minors are untested. Jest does not prove native Android/iOS behavior.'
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Run TypeScript typecheck
         run: yarn typecheck
 
@@ -50,7 +99,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: coverage-report
+          name: coverage-report-${{ matrix.label }}
           path: coverage/
           if-no-files-found: warn
           retention-days: 14

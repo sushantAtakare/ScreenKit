@@ -21,6 +21,58 @@ A small React Native toolkit for building consistent screens with safe-area hand
 
 The package is a JavaScript library. Native safe-area support comes from the `react-native-safe-area-context` peer dependency.
 
+## React Native compatibility
+
+ScreenKit does **not** ship its own native Android/iOS modules. Compatibility is determined by:
+
+- React Native JavaScript APIs used by `Screen`
+- the `react-native-safe-area-context` peer dependency
+- the versions exercised by this repository's example app and CI
+
+### Peer dependency ranges
+
+| Package | Peer range | Basis |
+| ------- | ---------- | ----- |
+| `react-native` | `>=0.68.0` | `ScrollView`'s `automaticallyAdjustKeyboardInsets` (used for iOS scrollable + keyboard-avoiding screens) shipped in React Native 0.68 |
+| `react` | `*` | Follow the React version required by your React Native release |
+| `react-native-safe-area-context` | `>=4.0.0` | `SafeAreaView` / `edges` API used by `Screen` |
+
+These peer ranges describe the API floor. They are **not** a claim that every version in the range is CI-tested.
+
+### Verified versions
+
+| React Native | React | Validation | Status |
+| ------------ | ----- | ---------- | ------ |
+| `0.88.0` | `19.3.0` | Local Jest + typecheck + lint + Bob build; example app dependencies; GitHub Actions quality job | **Verified** |
+
+No other React Native minor versions are currently verified in this repository.
+
+### Untested versions
+
+| Range | Status |
+| ----- | ------ |
+| React Native `0.68`–`0.87` | Untested. May work because the public APIs used by ScreenKit exist, but this repo does not install, typecheck, or test those versions. |
+| React Native `> 0.88.0` | Untested until added to the example app and CI matrix. |
+
+### Architecture support
+
+| Architecture | Evidence | Claim |
+| ------------ | -------- | ----- |
+| New Architecture | Example app sets `newArchEnabled=true` | Used by the example host app. ScreenKit itself is JS-only, so Fabric/TurboModule behavior depends primarily on React Native and `react-native-safe-area-context`. |
+| Old Architecture | No CI or example configuration with `newArchEnabled=false` | **Not verified** |
+
+Do not treat Jest results as proof of New Architecture or Old Architecture native behavior.
+
+### Native build coverage
+
+| Target | In repository | In GitHub Actions today |
+| ------ | ------------- | ----------------------- |
+| Android example build | Example app exists (`yarn example android` / `build:android`) | Not configured |
+| iOS example build | Example app exists (`yarn example ios` / `build:ios`) | Not configured (would require macOS runners + CocoaPods) |
+| Device / emulator keyboard & insets | Manual testing recommended | Not automated |
+
+A multi-version React Native install matrix is not enabled yet because this monorepo uses one Yarn 4 lockfile pinned to React Native `0.88.0` and matching `@react-native/*` tooling. Expanding CI to additional RN versions requires isolated installs or additional lockfiles; inventing that without infrastructure would produce false confidence.
+
 ## Installation
 
 Install the library and its required peer dependency:
