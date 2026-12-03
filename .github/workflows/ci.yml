@@ -134,12 +134,30 @@ jobs:
           java-version: '17'
           cache: gradle
 
+      # setup-android@v3 defaulted to installing the deprecated `tools` package.
+      # Google stopped serving `tools`, so sdkmanager exited 1 during "Set up Android SDK"
+      # before any package install or Gradle step. v4 defaults to platform-tools only.
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
 
       - name: Install Android SDK packages
         run: |
-          sdkmanager "platforms;android-37" "build-tools;37.0.0" "ndk;27.1.12297006" "cmake;3.22.1"
+          # Versions match example/android/build.gradle (RN 0.88 example).
+          sdkmanager --install \
+            "platforms;android-37" \
+            "build-tools;37.0.0" \
+            "ndk;27.1.12297006" \
+            "cmake;3.22.1"
+
+          {
+            echo '## Android SDK packages installed'
+            echo ''
+            echo '```'
+            sdkmanager --list_installed
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Make Gradle wrapper executable
         run: chmod +x example/android/gradlew
