@@ -354,4 +354,110 @@ describe('Screen', () => {
       screen.getByTestId('screen-scroll-view').props.accessibilityLabel
     ).toContain('no-auto-insets');
   });
+
+  it('merges custom style onto the root safe area view', async () => {
+    await renderScreen(
+      <Screen style={{ paddingHorizontal: 12 }}>
+        <Text>Styled root</Text>
+      </Screen>
+    );
+
+    expect(
+      flattenStyle(screen.getByTestId('safe-area-view').props.style)
+    ).toMatchObject({
+      flex: 1,
+      paddingHorizontal: 12,
+    });
+  });
+
+  it('applies backgroundColor to KeyboardAvoidingView when enabled', async () => {
+    setPlatformOS('android');
+    await renderScreen(
+      <Screen backgroundColor="#abcdef" keyboardAvoiding>
+        <Text>Avoiding background</Text>
+      </Screen>
+    );
+
+    expect(
+      flattenStyle(screen.getByTestId('keyboard-avoiding-view').props.style)
+    ).toMatchObject({
+      flex: 1,
+      backgroundColor: '#abcdef',
+    });
+  });
+
+  it('applies backgroundColor to ScrollView when scrollable', async () => {
+    await renderScreen(
+      <Screen backgroundColor="#101010" scrollable>
+        <Text>Scroll background</Text>
+      </Screen>
+    );
+
+    expect(
+      flattenStyle(screen.getByTestId('screen-scroll-view').props.style)
+    ).toMatchObject({
+      flex: 1,
+      backgroundColor: '#101010',
+    });
+  });
+
+  it('does not enable iOS keyboard insets when scrollable without keyboardAvoiding', async () => {
+    setPlatformOS('ios');
+    await renderScreen(
+      <Screen scrollable keyboardAvoiding={false}>
+        <Text>Scroll only</Text>
+      </Screen>
+    );
+
+    expect(screen.queryByTestId('keyboard-avoiding-view')).toBeNull();
+    expect(
+      screen.getByTestId('screen-scroll-view').props.accessibilityLabel
+    ).toContain('no-auto-insets');
+  });
+
+  it('nests ScrollView inside KeyboardAvoidingView on Android with both options', async () => {
+    setPlatformOS('android');
+    await renderScreen(
+      <Screen
+        scrollable
+        keyboardAvoiding
+        backgroundColor="#224466"
+        contentContainerStyle={{ paddingTop: 8 }}
+      >
+        <Text>Combined android form</Text>
+      </Screen>
+    );
+
+    const keyboardView = screen.getByTestId('keyboard-avoiding-view');
+    const scrollView = screen.getByTestId('screen-scroll-view');
+
+    expect(flattenStyle(keyboardView.props.style)).toMatchObject({
+      flex: 1,
+      backgroundColor: '#224466',
+    });
+    expect(flattenStyle(scrollView.props.style)).toMatchObject({
+      flex: 1,
+      backgroundColor: '#224466',
+    });
+    expect(JSON.parse(scrollView.props.accessibilityValue.text)).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ flexGrow: 1 }),
+        expect.objectContaining({ paddingTop: 8 }),
+      ])
+    );
+  });
+
+  it('renders StatusBar without forced style or hidden flags by default', async () => {
+    await renderScreen(
+      <Screen>
+        <Text>Default status bar</Text>
+      </Screen>
+    );
+
+    const statusBar = screen.getByTestId('status-bar');
+    expect(statusBar.props.accessibilityLabel).toBeUndefined();
+    expect(statusBar.props.accessibilityState).toMatchObject({
+      disabled: false,
+    });
+  });
 });

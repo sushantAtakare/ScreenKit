@@ -1,0 +1,69 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: en-US
+tone_instructions: >
+  Be concise and constructive. Prefer actionable suggestions over speculative
+  comments. Call out regressions and unclear public API changes clearly.
+
+reviews:
+  profile: chill
+  high_level_summary: true
+  poem: false
+
+  auto_review:
+    enabled: true
+    auto_incremental_review: true
+    drafts: false
+    base_branches:
+      - '^main$'
+      - '^sushant_dev$'
+
+  finishing_touches:
+    unit_tests:
+      enabled: false
+    simplify:
+      enabled: false
+    autofix:
+      enabled: false
+    fix_ci:
+      enabled: false
+
+  path_instructions:
+    - path: 'src/**/*.{ts,tsx}'
+      instructions: |
+        Review TypeScript correctness, public API stability, and React Native
+        behavior for Android and iOS.
+        Focus on:
+        - Backward-compatible Screen props and defaults
+        - Safe-area edge handling with react-native-safe-area-context
+        - StatusBar usage without deprecated Android background-color APIs
+        - KeyboardAvoidingView and ScrollView interactions
+        - Avoiding double keyboard insets on iOS scrollable screens
+        - Accessibility of interactive content hosted by Screen
+        - Unnecessary re-renders or layout thrashing
+        - Edge cases around scrollable, keyboardAvoiding, and platform defaults
+        Do not suggest automatic merge or drive-by refactors unrelated to the PR.
+
+    - path: 'src/**/*.tsx'
+      instructions: |
+        Review React Native component structure and rendering semantics.
+        Verify children layout is preserved when scrollable is false.
+        Flag hardcoded dimensions that prevent scrolling, duplicate safe-area
+        padding, and platform-specific keyboard regressions.
+
+    - path: 'src/**/__tests__/**/*.{ts,tsx}'
+      instructions: |
+        Review test quality, not just coverage counts.
+        Prefer behavior assertions over brittle implementation details.
+        Ensure edge cases are covered for safe-area edges, StatusBar props,
+        keyboard avoidance, ScrollView configuration, and platform differences.
+        Note that Jest cannot prove native IME or device keyboard scrolling.
+
+    - path: '.github/workflows/**/*.{yml,yaml}'
+      instructions: |
+        Review CI/CD security and reliability.
+        Require least-privilege permissions.
+        For publish workflows, verify OIDC Trusted Publishing is used without
+        long-lived NPM tokens, tag/version matching is enforced, and quality
+        checks run before publish.
+        Flag secrets exposure, overly broad permissions, and unsafe caching in
+        release jobs.

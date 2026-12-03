@@ -43,8 +43,17 @@ jobs:
       - name: Run ESLint
         run: yarn lint
 
-      - name: Run Jest tests
-        run: yarn test
+      - name: Run Jest tests with coverage
+        run: yarn test --coverage
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: coverage/
+          if-no-files-found: warn
+          retention-days: 14
 
       - name: Build with React Native Builder Bob
         run: yarn bob build
