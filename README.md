@@ -67,7 +67,7 @@ Do not treat Jest results as proof of New Architecture or Old Architecture nativ
 
 | Target | In repository | In GitHub Actions today |
 | ------ | ------------- | ----------------------- |
-| Android example build | Example app exists (`yarn example android` / `build:android`) | Not configured |
+| Android example build | Example app exists (`yarn example android` / `build:android`) | Debug APK job (`assembleDebug`, arm64-v8a, New Architecture). Compiles and packages the example; does **not** prove physical-device keyboard behavior. |
 | iOS example build | Example app exists (`yarn example ios` / `build:ios`) | Not configured (would require macOS runners + CocoaPods) |
 | Device / emulator keyboard & insets | Manual testing recommended | Not automated |
 
